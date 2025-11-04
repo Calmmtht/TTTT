@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Bot.Migrations
 {
     [DbContext(typeof(MyDbContext))]
-    [Migration("20251104173019_AddFKBotSignals")]
-    partial class AddFKBotSignals
+    [Migration("20251104202548_AddBotSignalFKandLinkDC")]
+    partial class AddBotSignalFKandLinkDC
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -363,6 +363,9 @@ namespace Bot.Migrations
 
                     b.Property<int>("BotTradingId")
                         .HasColumnType("int");
+
+                    b.Property<string>("LinkDC")
+                        .HasColumnType("text");
 
                     b.HasKey("UserId", "BotTradingId");
 

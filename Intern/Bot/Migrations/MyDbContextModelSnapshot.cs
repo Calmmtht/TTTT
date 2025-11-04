@@ -361,6 +361,9 @@ namespace Bot.Migrations
                     b.Property<int>("BotTradingId")
                         .HasColumnType("int");
 
+                    b.Property<string>("LinkDC")
+                        .HasColumnType("text");
+
                     b.HasKey("UserId", "BotTradingId");
 
                     b.HasIndex("BotTradingId");

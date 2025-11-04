@@ -28,18 +28,74 @@ namespace Bot.Controllers
             _hubContext = hubContext;
             _configuration = configuration;
         }
-
+        
         private async Task SendToDiscord(string text)
-        {
-            using var client = new HttpClient();
-            var webhookUrl = _configuration["DiscordWebhookUrl"];
-            var json = JsonSerializer.Serialize(new { content = text });
+{
+    // 1. Đọc danh sách Webhook URLs từ cấu hình.
+    // .GetSection("DiscordWebhooks").Get<string[]>() sẽ đọc mảng từ appsettings.json
+    var webhookUrls = _configuration.GetSection("DiscordWebhookUrl").Get<string[]>();
 
-            var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
-            var response = await client.PostAsync(webhookUrl, content);
-            var respText = await response.Content.ReadAsStringAsync();
-            Console.WriteLine($"Discord status: {response.StatusCode} - {respText}");
+    if (webhookUrls == null || webhookUrls.Length == 0)
+    {
+        Console.WriteLine("Warning: No Discord Webhook URLs found in configuration.");
+        return;
+    }
+
+    // Dữ liệu sẽ gửi đi (content)
+    var jsonPayload = System.Text.Json.JsonSerializer.Serialize(new { content = text });
+    
+    // Sử dụng Task.WhenAll để gửi tất cả các yêu cầu cùng lúc (Concurrent)
+    var tasks = new List<Task>();
+    using var client = new HttpClient();
+
+    foreach (var webhookUrl in webhookUrls)
+    {
+        // Kiểm tra URL hợp lệ trước khi gửi
+        if (!string.IsNullOrEmpty(webhookUrl))
+        {
+            tasks.Add(Task.Run(async () =>
+            {
+                // StringContent cần được tạo mới trong mỗi lần gửi nếu bạn dùng Concurrent,
+                // nhưng trong trường hợp này, việc sử dụng `Task.Run` với một HttpClient duy nhất
+                // và tạo nội dung bên trong sẽ an toàn hơn.
+                var content = new StringContent(jsonPayload, System.Text.Encoding.UTF8, "application/json");
+                
+                try
+                {
+                    var response = await client.PostAsync(webhookUrl, content);
+                    var respText = await response.Content.ReadAsStringAsync();
+                    Console.WriteLine($"Discord status for {webhookUrl}: {response.StatusCode} - {respText}");
+
+                    // Xử lý Rate Limit (quan trọng): Nếu Discord trả về lỗi 429 (Too Many Requests), 
+                    // bạn cần chờ theo header `Retry-After`. 
+                    // Để đơn giản, tôi chỉ ghi log, nhưng trong môi trường Production, bạn cần xử lý 429.
+                    if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+                    {
+                        Console.WriteLine($"Rate Limited on {webhookUrl}. Consider waiting.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error sending to Discord webhook {webhookUrl}: {ex.Message}");
+                }
+            }));
         }
+    }
+
+    // Chờ tất cả các yêu cầu gửi đi hoàn thành
+    await Task.WhenAll(tasks);
+}
+        // private async Task SendToDiscord(string text)
+        // {
+        //     using var client = new HttpClient();
+        //     var webhookUrl = _configuration["DiscordWebhookUrl"];
+        //     var json = JsonSerializer.Serialize(new { content = text });
+
+        //     var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+        //     var response = await client.PostAsync(webhookUrl, content);
+        //     var respText = await response.Content.ReadAsStringAsync();
+        //     Console.WriteLine($"Discord status: {response.StatusCode} - {respText}");
+        // }
 
         [HttpGet]
         public async Task<IActionResult> GetSignals()
