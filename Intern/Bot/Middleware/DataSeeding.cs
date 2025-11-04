@@ -44,12 +44,12 @@ namespace Bot.Middleware
 
             var user = new User
             {
-                Fullname = "Bui Truong Thinh",
-                Email = "buitruongthinh842003@gmail.com",
-                NormalizedEmail = "buitruongthinh842003@gmail.com",
-                UserName = "0707106916",
-                NormalizedUserName = "0707106916",
-                PhoneNumber = "0707106916",
+                Fullname = "Thi Hoang",
+                Email = "tranhoangthi2603@gmail.com",
+                NormalizedEmail = "tranhoangthi2603@gmail.com",
+                UserName = "0337108778",
+                NormalizedUserName = "0337108778",
+                PhoneNumber = "0337108778",
                 EmailConfirmed = true,
                 PhoneNumberConfirmed = true,
                 SecurityStamp = Guid.NewGuid().ToString(),

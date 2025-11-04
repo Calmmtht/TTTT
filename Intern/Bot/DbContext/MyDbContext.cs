@@ -17,5 +17,16 @@ namespace Bot.DbContext
         public DbSet<PurchaseHistory> PurchaseHistories { get; set; }
         public DbSet<Salary> Salaries { get; set; }
         public DbSet<Contents> Contents { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity<BotSignal>()
+        .HasOne(s => s.BotTrading)
+        .WithMany(t => t.BotSignals)
+        .HasForeignKey(s => s.BotTradingId)
+        .OnDelete(DeleteBehavior.Cascade); // hoặc Restrict nếu muốn
+
+    base.OnModelCreating(modelBuilder);
+}
     }
 }

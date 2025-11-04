@@ -11,5 +11,7 @@
         public ICollection<PriceBot> PriceBots { get; set; }
         public ICollection<User> Users { get; set; }
         public ICollection<UserBot> UsersBots { get; set; }
+
+        public ICollection<BotSignal> BotSignals { get; set; }
     }
 }

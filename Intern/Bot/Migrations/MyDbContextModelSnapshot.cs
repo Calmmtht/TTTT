@@ -25,6 +25,9 @@ namespace Bot.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    b.Property<int>("BotTradingId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime(6)");
 
@@ -36,6 +39,8 @@ namespace Bot.Migrations
                         .HasColumnType("longtext");
 
                     b.HasKey("SignalID");
+
+                    b.HasIndex("BotTradingId");
 
                     b.ToTable("BotSignals");
                 });
@@ -65,6 +70,38 @@ namespace Bot.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("BotsTrading");
+                });
+
+            modelBuilder.Entity("Bot.Models.Contents", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Page")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Url")
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Contents");
                 });
 
             modelBuilder.Entity("Bot.Models.Expense", b =>
@@ -474,6 +511,17 @@ namespace Bot.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Bot.Models.BotSignal", b =>
+                {
+                    b.HasOne("Bot.Models.BotTrading", "BotTrading")
+                        .WithMany("BotSignals")
+                        .HasForeignKey("BotTradingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BotTrading");
+                });
+
             modelBuilder.Entity("Bot.Models.LogHistory", b =>
                 {
                     b.HasOne("Bot.Models.User", "User")
@@ -612,6 +660,8 @@ namespace Bot.Migrations
 
             modelBuilder.Entity("Bot.Models.BotTrading", b =>
                 {
+                    b.Navigation("BotSignals");
+
                     b.Navigation("PriceBots");
 
                     b.Navigation("UsersBots");
